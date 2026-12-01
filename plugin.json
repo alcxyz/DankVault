@@ -10,7 +10,7 @@
     "component": "./DankVault.qml",
     "settings": "./DankVaultSettings.qml",
     "trigger": "@",
-    "requires_dms": ">=1.4.0",
+    "requires_dms": ">=2.0.0",
     "requires": ["wl-copy"],
     "permissions": [
         "settings_read",
