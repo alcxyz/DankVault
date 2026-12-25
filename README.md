@@ -1,6 +1,10 @@
 # DankVault
 
-A launcher plugin for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) that searches your password vault and copies credentials to the clipboard.
+A launcher plugin for [Dux Shell (DMS, formerly DankMaterialShell)](https://github.com/duxlabs-dev/dux-shell) that searches your password vault and copies credentials to the clipboard.
+
+Requires DMS 2.0 or newer. On DMS 1.x use
+[0.4.2](https://github.com/alcxyz/DankVault/releases/tag/v0.4.2), the last version that
+supports it.
 
 ![Screenshot](docs/screenshot.png)
 
@@ -35,7 +39,7 @@ programs.dank-material-shell.plugins.dankVault = {
 
 ### Manual
 
-Copy the plugin directory to `~/.config/DankMaterialShell/plugins/DankVault/`.
+Copy the plugin directory to `~/.config/dms/plugins/DankVault/`.
 For an identifiable development build, stage `dist/dev` first and copy
 `dist/dev/share/dms-plugins/DankVault/` instead of the raw checkout.
 

@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Prerequisites: [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) >= 1.4.0, at least one supported backend (rbw, pass, gopass, or op)
+Prerequisites: [Dux Shell (DMS)](https://github.com/duxlabs-dev/dux-shell) >= 2.0.0, at least one supported backend (rbw, pass, gopass, or op)
 
 ```bash
 git clone https://github.com/alcxyz/DankVault.git
@@ -12,7 +12,8 @@ cd DankVault
 For development, symlink the plugin into the DMS plugins directory:
 
 ```bash
-ln -s "$(pwd)" ~/.config/DankMaterialShell/plugins/DankVault
+mkdir -p ~/.config/dms/plugins
+ln -s "$(pwd)" ~/.config/dms/plugins/DankVault
 ```
 
 Reload after changes:
