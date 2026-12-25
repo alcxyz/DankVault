@@ -6,6 +6,8 @@ as its GitHub release notes.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-25
+
 ### Security
 
 - Copied passwords and TOTP codes no longer appear in the process list. Copied values were passed to the clipboard command as an argument, which other users on the same machine could read for about 15 seconds after each copy.
