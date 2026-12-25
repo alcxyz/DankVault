@@ -1,7 +1,7 @@
 # ADR-001: Sensitive Clipboard Handling
 
 **Status:** Accepted
-**Date:** 2026-04-22
+**Date:** 2026-04-22, updated 2026-12-25 (secret passed on stdin, per [#22](https://github.com/alcxyz/DankVault/issues/22))
 **Applies to:** `DankVault.qml`
 
 ## Context
@@ -15,6 +15,7 @@ Use `wl-copy --paste-once --sensitive` when copying secrets, and clear the clipb
 - `--paste-once`: clipboard content is served for a single paste, then automatically cleared.
 - `--sensitive`: hints to clipboard managers not to store the entry in history.
 - `sleep 15 && wl-copy --clear`: safety net that clears the clipboard even if the user doesn't paste.
+- The secret reaches `wl-copy` on standard input, never as a command argument, and the delayed clear is a separate command that does not receive it. Arguments are readable by other local users through `ps` and `/proc/<pid>/cmdline`.
 
 ## Alternatives Considered
 

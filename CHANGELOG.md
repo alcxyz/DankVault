@@ -6,6 +6,15 @@ as its GitHub release notes.
 
 ## [Unreleased]
 
+### Security
+
+- Copied passwords and TOTP codes no longer appear in the process list. Copied values were passed to the clipboard command as an argument, which other users on the same machine could read for about 15 seconds after each copy.
+
+### Fixed
+
+- The **Default Action** setting now works: rows for the field you choose are listed first, so Enter copies it. It was saved but never used.
+- The "Copied" message now appears only when the copy succeeded, and a failed copy says so.
+
 ## [0.4.1] - 2026-09-20
 
 - Added an optional development-build packaging path: running `scripts/package.py --output dist/dev` now stages a copy of the plugin stamped with an identifiable version like `X.Y.Z-dev.<commit>` (with a `.dirty` suffix for uncommitted changes), so builds installed from a checkout can be told apart from tagged releases. Release packaging still requires a clean checkout at the exact `vX.Y.Z` tag; the tracked `plugin.json` keeps the plain release version.

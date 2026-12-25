@@ -183,11 +183,23 @@ else
     fail "clipboard" "missing 15s auto-clear"
 fi
 
-if grep -qF '$1' DankVault.qml; then
-    pass "uses positional arg for secret value"
-else
-    fail "clipboard" "does not use positional arg pattern"
-fi
+CLIPBOARD_CODE=$(sed -n '/function _copySecret/,/function getContextMenuActions/p' DankVault.qml)
+assert_contains "secret is written to wl-copy on stdin" 'write(_secret);' "$CLIPBOARD_CODE"
+assert_contains "wl-copy command is fixed" \
+    'command: ["sh", "-c", "exec wl-copy --paste-once --sensitive"]' "$CLIPBOARD_CODE"
+assert_contains "delayed clear is fixed" \
+    'Quickshell.execDetached(["sh", "-c", "sleep 15 && wl-copy --clear"]);' "$CLIPBOARD_CODE"
+assert_eq "no other detached command" "1" "$(grep -c 'execDetached' DankVault.qml)"
+
+# ── default action ──────────────────────────────────────────────────
+
+echo "default action"
+
+assert_contains "default action is read when listing items" \
+    'loadPluginData(pluginId, "defaultAction", "password")' \
+    "$(sed -n '/function _orderedFields/,/^    }/p' DankVault.qml)"
+assert_contains "items follow the field order" 'var fields = _orderedFields();' \
+    "$(sed -n '/function getItems/,/function executeItem/p' DankVault.qml)"
 
 # ── launcher activation behavior ────────────────────────────────────
 

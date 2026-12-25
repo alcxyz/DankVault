@@ -10,7 +10,11 @@ QtObject {
     property var pluginService: null
     property string pluginId: "dankVault"
     property string trigger: "@"
-    property string defaultAction: "password"
+    readonly property var _fields: [
+        { id: "password", label: "password", icon: "material:key" },
+        { id: "username", label: "username", icon: "material:person" },
+        { id: "totp", label: "TOTP", icon: "material:pin" }
+    ]
     property string backend: "auto"
     property string _resolvedBackend: ""
     property var _entries: []
@@ -152,7 +156,6 @@ QtObject {
         if (!pluginService)
             return;
         trigger = pluginService.loadPluginData(pluginId, "trigger", "@");
-        defaultAction = pluginService.loadPluginData(pluginId, "defaultAction", "password");
         backend = pluginService.loadPluginData(pluginId, "backend", "auto");
         _applyTriggerOnlyVisibilityDefault();
         _resolveBackend();
@@ -242,6 +245,15 @@ QtObject {
         }
     }
 
+    // The Default Action field comes first, so it is what Enter copies.
+    // Read on use, so a settings change applies without a reload.
+    function _orderedFields() {
+        var preferred = pluginService ? pluginService.loadPluginData(pluginId, "defaultAction", "password") : "password";
+        var first = _fields.filter(function(field) { return field.id === preferred; });
+        var others = _fields.filter(function(field) { return field.id !== preferred; });
+        return first.concat(others);
+    }
+
     function getItems(query) {
         if (_needsRefresh && !_loading) {
             _needsRefresh = false;
@@ -272,6 +284,7 @@ QtObject {
 
         var lowerQuery = query ? query.toLowerCase().trim() : "";
         var results = [];
+        var fields = _orderedFields();
 
         for (var i = 0; i < _entries.length; i++) {
             var entry = _entries[i];
@@ -292,32 +305,17 @@ QtObject {
                 var entryId = entry.id || entry.name;
                 var entryRef = entryId + "\t" + entry.user;
 
-                results.push({
-                    name: display,
-                    icon: "material:key",
-                    comment: comment + " \u00b7 password",
-                    action: "copy:password:" + entryRef,
-                    categories: ["Vault"],
-                    _preScored: 1000
-                });
-
-                results.push({
-                    name: display,
-                    icon: "material:person",
-                    comment: comment + " \u00b7 username",
-                    action: "copy:username:" + entryRef,
-                    categories: ["Vault"],
-                    _preScored: 950
-                });
-
-                results.push({
-                    name: display,
-                    icon: "material:pin",
-                    comment: comment + " \u00b7 TOTP",
-                    action: "copy:totp:" + entryRef,
-                    categories: ["Vault"],
-                    _preScored: 900
-                });
+                for (var f = 0; f < fields.length; f++) {
+                    results.push({
+                        name: display,
+                        icon: fields[f].icon,
+                        comment: comment + " \u00b7 " + fields[f].label,
+                        action: "copy:" + fields[f].id + ":" + entryRef,
+                        categories: ["Vault"],
+                        // Above 900, or an empty query ranks by past use instead.
+                        _preScored: 1000 - f * 40
+                    });
+                }
             }
 
             if (results.length >= 150)
@@ -377,14 +375,8 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 var value = text.trim();
-                if (value.length > 0) {
-                    Quickshell.execDetached(["sh", "-c",
-                        "printf '%s' \"$1\" | wl-copy --paste-once --sensitive; " +
-                        "(sleep 15 && wl-copy --clear) &",
-                        "sh", value]);
-                    if (typeof ToastService !== "undefined")
-                        ToastService.showInfo("Vault", "Copied " + copyFieldProcess._fieldName + " (clears in 15s)");
-                }
+                if (value.length > 0)
+                    root._copySecret(value, copyFieldProcess._fieldName);
             }
         }
 
@@ -393,6 +385,44 @@ QtObject {
                 if (typeof ToastService !== "undefined")
                     ToastService.showInfo("Vault", "Failed to get " + _fieldName);
             }
+        }
+    }
+
+    function _copySecret(value, fieldName) {
+        if (clipboardProcess.running) {
+            if (typeof ToastService !== "undefined")
+                ToastService.showInfo("Vault", "Still copying, try again");
+            return;
+        }
+        clipboardProcess._secret = value;
+        clipboardProcess._fieldName = fieldName;
+        clipboardProcess.stdinEnabled = true;
+        clipboardProcess.running = true;
+    }
+
+    // The secret goes to wl-copy on stdin only: command arguments are readable
+    // by other local users through ps and /proc (ADR-001).
+    property Process clipboardProcess: Process {
+        property string _secret: ""
+        property string _fieldName: ""
+        // Through sh so that a missing wl-copy is reported as exit 127.
+        command: ["sh", "-c", "exec wl-copy --paste-once --sensitive"]
+        running: false
+
+        onStarted: {
+            write(_secret);
+            _secret = "";
+            stdinEnabled = false;
+        }
+
+        onExited: exitCode => {
+            _secret = "";
+            if (exitCode === 0)
+                Quickshell.execDetached(["sh", "-c", "sleep 15 && wl-copy --clear"]);
+            if (typeof ToastService !== "undefined")
+                ToastService.showInfo("Vault", exitCode === 0
+                    ? "Copied " + _fieldName + " (clears in 15s)"
+                    : "Failed to copy " + _fieldName);
         }
     }
 
@@ -427,12 +457,6 @@ QtObject {
         if (!pluginService)
             return;
         pluginService.savePluginData(pluginId, "trigger", trigger);
-    }
-
-    onDefaultActionChanged: {
-        if (!pluginService)
-            return;
-        pluginService.savePluginData(pluginId, "defaultAction", defaultAction);
     }
 
     onBackendChanged: {
