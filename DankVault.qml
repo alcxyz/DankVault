@@ -366,8 +366,7 @@ QtObject {
         // One copy at a time: a second request would relabel the first one's
         // value, or have its own value dropped.
         if (copyFieldProcess.running || clipboardProcess.running) {
-            if (typeof ToastService !== "undefined")
-                ToastService.showInfo("Vault", "Still copying, try again");
+            _notify("Still copying, try again");
             return;
         }
 
@@ -390,11 +389,18 @@ QtObject {
             var value = exitCode === 0 ? fieldOutput.text.trim() : "";
             if (value.length > 0)
                 root._copySecret(value, _fieldName);
-            else if (typeof ToastService !== "undefined")
-                ToastService.showInfo("Vault", exitCode === 0
+            else
+                root._notify(exitCode === 0
                     ? "No " + _fieldName + " found, nothing copied"
                     : "Failed to get " + _fieldName);
         }
+    }
+
+    // The outcome must be in the first argument: DMS hides the second one,
+    // the details, until the toast is expanded.
+    function _notify(message) {
+        if (typeof ToastService !== "undefined")
+            ToastService.showInfo("Vault: " + message);
     }
 
     function _copySecret(value, fieldName) {
@@ -423,10 +429,9 @@ QtObject {
             _secret = "";
             if (exitCode === 0)
                 Quickshell.execDetached(["sh", "-c", "sleep 15 && wl-copy --clear"]);
-            if (typeof ToastService !== "undefined")
-                ToastService.showInfo("Vault", exitCode === 0
-                    ? "Copied " + _fieldName + " (clears in 15s)"
-                    : "Failed to copy " + _fieldName);
+            root._notify(exitCode === 0
+                ? "Copied " + _fieldName + " (clears in 15s)"
+                : "Failed to copy " + _fieldName);
         }
     }
 

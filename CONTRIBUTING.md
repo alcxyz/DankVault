@@ -81,7 +81,7 @@ To cut a release:
 
 1. Make sure `dev` contains the changes to release.
 2. Create a release branch from `dev`, for example `release/v0.2.3`.
-3. Bump the `version` field in `plugin.json` on the release branch unless the release is documentation-only.
+3. In one commit on the release branch, bump the `version` field in `plugin.json`, date the matching `CHANGELOG.md` section and add a new empty `[Unreleased]`, unless the release is documentation-only.
 4. Open a pull request from the release branch to `main`.
 5. Merge with a merge commit, not a squash, after review and checks pass. CI creates the git tag and GitHub release from `plugin.json.version`.
 6. Merge `main` back into `dev` after the release so `dev` receives the released metadata; this merges cleanly because `main` keeps the release branch history.

@@ -194,6 +194,8 @@ assert_contains "one copy runs at a time" \
     "$(sed -n '/function executeItem/,/property Process copyFieldProcess/p' DankVault.qml)"
 assert_contains "an empty lookup is reported" 'found, nothing copied' \
     "$(sed -n '/property Process copyFieldProcess/,/function _copySecret/p' DankVault.qml)"
+assert_eq "toasts show the outcome without expanding" '            ToastService.showInfo("Vault: " + message);' \
+    "$(grep 'ToastService.show' DankVault.qml)"
 assert_eq "no other detached command" "1" "$(grep -c 'execDetached' DankVault.qml)"
 
 # ── default action ──────────────────────────────────────────────────
