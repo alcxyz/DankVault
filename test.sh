@@ -189,6 +189,11 @@ assert_contains "wl-copy command is fixed" \
     'command: ["sh", "-c", "exec wl-copy --paste-once --sensitive"]' "$CLIPBOARD_CODE"
 assert_contains "delayed clear is fixed" \
     'Quickshell.execDetached(["sh", "-c", "sleep 15 && wl-copy --clear"]);' "$CLIPBOARD_CODE"
+assert_contains "one copy runs at a time" \
+    'if (copyFieldProcess.running || clipboardProcess.running) {' \
+    "$(sed -n '/function executeItem/,/property Process copyFieldProcess/p' DankVault.qml)"
+assert_contains "an empty lookup is reported" 'found, nothing copied' \
+    "$(sed -n '/property Process copyFieldProcess/,/function _copySecret/p' DankVault.qml)"
 assert_eq "no other detached command" "1" "$(grep -c 'execDetached' DankVault.qml)"
 
 # ── default action ──────────────────────────────────────────────────

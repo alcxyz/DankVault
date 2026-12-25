@@ -363,6 +363,14 @@ QtObject {
         var be = _backends[_resolvedBackend];
         if (!be) return;
 
+        // One copy at a time: a second request would relabel the first one's
+        // value, or have its own value dropped.
+        if (copyFieldProcess.running || clipboardProcess.running) {
+            if (typeof ToastService !== "undefined")
+                ToastService.showInfo("Vault", "Still copying, try again");
+            return;
+        }
+
         copyFieldProcess.command = be.getFieldCommand(entryName, entryUser, field);
         copyFieldProcess._fieldName = field;
         copyFieldProcess.running = true;
@@ -373,27 +381,23 @@ QtObject {
         running: false
 
         stdout: StdioCollector {
-            onStreamFinished: {
-                var value = text.trim();
-                if (value.length > 0)
-                    root._copySecret(value, copyFieldProcess._fieldName);
-            }
+            id: fieldOutput
         }
 
+        // Quickshell finishes stdout before it reports the exit. A lookup can
+        // also succeed with no output, for example an entry with no username.
         onExited: exitCode => {
-            if (exitCode !== 0) {
-                if (typeof ToastService !== "undefined")
-                    ToastService.showInfo("Vault", "Failed to get " + _fieldName);
-            }
+            var value = exitCode === 0 ? fieldOutput.text.trim() : "";
+            if (value.length > 0)
+                root._copySecret(value, _fieldName);
+            else if (typeof ToastService !== "undefined")
+                ToastService.showInfo("Vault", exitCode === 0
+                    ? "No " + _fieldName + " found, nothing copied"
+                    : "Failed to get " + _fieldName);
         }
     }
 
     function _copySecret(value, fieldName) {
-        if (clipboardProcess.running) {
-            if (typeof ToastService !== "undefined")
-                ToastService.showInfo("Vault", "Still copying, try again");
-            return;
-        }
         clipboardProcess._secret = value;
         clipboardProcess._fieldName = fieldName;
         clipboardProcess.stdinEnabled = true;

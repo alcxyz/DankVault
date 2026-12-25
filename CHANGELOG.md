@@ -15,7 +15,8 @@ as its GitHub release notes.
 ### Fixed
 
 - The **Default Action** setting now works: rows for the field you choose are listed first, so Enter copies it. It was saved but never used.
-- The "Copied" message now appears only when the copy succeeded, and a failed copy says so.
+- The "Copied" message now appears only when the copy succeeded, and a failed copy says so, including when the entry has no value for that field.
+- Choosing another field while a copy is still running can no longer copy one field under the other's name.
 
 ## [0.4.1] - 2026-09-20
 
